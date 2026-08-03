@@ -1,68 +1,68 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
-using Unity.Cinemachine; // Cinemachine 3.x 用 (2.xの場合は using Cinemachine;)
+using Unity.Cinemachine;
 
 public class GameManager : MonoBehaviour
 {
     public enum ShotState
     {
         Ready,
-        ChargingPower,  // Step 1: パワー溜め（往復）
-        TargetTiming,   // Step 2: ターゲット重ね合わせ（往復）
-        SwingTiming,    // Step 3: スイング（往復）
-        Result          // 結果・演出・ボール飛行・スコア表示
+        ChargingPower,  //パワー溜め
+        TargetTiming,   //重ね合わせ
+        SwingTiming,    //スイング
+        Result          //ボール飛行・スコア表示
     }
 
     [Header("State")]
     public ShotState currentState = ShotState.Ready;
 
     [Header("UI - Step 1 (Power)")]
-    public Slider powerSlider;
+    public Slider powerSlider;//スライダー
     public float powerGaugeSpeed = 1.5f;
-    private int powerDirection = 1; // 1: 上昇, -1: 下降
+    private int powerDirection = 1;
 
     [Header("UI - Step 2 (Target)")]
     public GameObject targetUIGroup;
-    public RectTransform reticle;
+    public RectTransform reticle;//縮む奴
     public float targetShrinkSpeed = 2.0f;
-    private float minReticleScale = 0.5f; // 最小サイズ
-    private float maxReticleScale = 3.0f; // 最大サイズ
-    private int targetDirection = -1;     // -1: 縮小, 1: 拡大
+    private float minReticleScale = 0.5f;
+    private float maxReticleScale = 3.0f;
+    private int targetDirection = -1;
 
     [Header("UI - Step 3 (Swing / Megaton)")]
     public GameObject swingUIGroup;
-    public RectTransform swingIndicator;
-    public RectTransform hitZone;
+    public RectTransform swingIndicator;//線
+    public RectTransform hitZone;//目印
     public float swingSpeed = 2.5f;
-    private int swingDirection = 1; // 1: 下降, -1: 上昇
+    private int swingDirection = 1; 
 
     [Header("UI - Score & Result Display")]
-    public GameObject resultUIGroup;    // リザルトパネル
-    public Text currentScoreText;       // 「180.5 Yards」用
-    public Text bestScoreText;          // 「BEST: 320.0 Yards」用
-    public Text evaluationText;         // 「MEGATON HIT!」用
+    public GameObject resultUIGroup;
+    public Text currentScoreText;       // 飛距離用
+    public Text bestScoreText;          // 最高記録用
+    public Text evaluationText;         // 評価用
 
     [Header("3D Object References")]
-    public Rigidbody ballRigidbody;      // 3DボールのRigidbody
+    public Rigidbody ballRigidbody;      // ボールのRigidbody
     public Transform characterTransform; // 打ち出す向き
 
     [Header("Cinemachine Cameras")]
-    public CinemachineCamera swingCamera;      // スイングカメラ (2.x: CinemachineVirtualCamera)
-    public CinemachineCamera ballFollowCamera; // ボール追従カメラ (2.x: CinemachineVirtualCamera)
+    public CinemachineCamera swingCamera;      // スイングカメラ
+    public CinemachineCamera ballFollowCamera; // ボール追従カメラ
 
     [Header("Shot & Physics Settings")]
     public float maxDistanceYards = 300f; // 基本最大飛距離
-    public float forceMultiplier = 0.5f;   // Yardsを力に変換する係数
+    public float forceMultiplier = 0.5f;   
 
-    // 内部計算用スコア
-    private float powerScore = 0f;      // 0.0 ~ 1.0
-    private float targetScore = 0f;     // 0.0 ~ 1.0
-    private float swingMultiplier = 1f; // 0.8 ~ 2.0 (クリティカル倍率)
+    // 計算用
+    private float powerScore = 0f;      
+    private float targetScore = 0f;     
+    private float swingMultiplier = 1f; 
 
     private float currentGaugeValue = 0f;
     private float currentReticleScale = 3.0f;
-    private float swingProgress = 0f;    // 0.0 ~ 1.0
+    private float swingProgress = 0f;    
     private Vector3 initialBallPosition; // リセット用のボール初期位置
 
     private float bestDistance = 0f;     // ハイスコア保持用
@@ -99,7 +99,7 @@ public class GameManager : MonoBehaviour
                 break;
 
             case ShotState.Result:
-                // ショット後にボタンまたはRキーで次のショットへ
+                //リセット
                 if (GetInputDown() || Input.GetKeyDown(KeyCode.R))
                 {
                     ResetGame();
@@ -107,35 +107,32 @@ public class GameManager : MonoBehaviour
                 break;
         }
     }
-
-    // --- 入力判定 (旧 Input System) ---
     private bool GetInputDown()
     {
         return Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0);
     }
 
-    // --- Step 1: パワー溜め（往復） ---
+    //パワー溜め
     void StartPowerCharge()
     {
         currentGaugeValue = 0f;
-        powerDirection = 1; // 増加からスタート
+        powerDirection = 1;
         currentState = ShotState.ChargingPower;
     }
 
     void UpdatePowerGauge()
     {
-        // 0 -> 1 -> 0 で往復
         currentGaugeValue += Time.deltaTime * powerGaugeSpeed * powerDirection;
 
         if (currentGaugeValue >= 1.0f)
         {
             currentGaugeValue = 1.0f;
-            powerDirection = -1; // 振り切ったら下がる
+            powerDirection = -1;
         }
         else if (currentGaugeValue <= 0.0f)
         {
             currentGaugeValue = 0.0f;
-            powerDirection = 1;  // 下まで来たら上がる
+            powerDirection = 1;
         }
 
         powerSlider.value = currentGaugeValue;
@@ -149,29 +146,28 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // --- Step 2: ターゲット重ね合わせ（往復） ---
+    //重ね合わせ
     void StartTargetTiming()
     {
         currentState = ShotState.TargetTiming;
         if (targetUIGroup) targetUIGroup.SetActive(true);
         currentReticleScale = maxReticleScale;
-        targetDirection = -1; // 縮小からスタート
+        targetDirection = -1; 
     }
 
     void UpdateTargetTiming()
     {
-        // 3.0 -> 0.5 -> 3.0 で往復（1.0がジャスト）
         currentReticleScale += Time.deltaTime * targetShrinkSpeed * targetDirection;
 
         if (currentReticleScale <= minReticleScale)
         {
             currentReticleScale = minReticleScale;
-            targetDirection = 1; // 最小まで縮んだら大きくなる
+            targetDirection = 1;
         }
         else if (currentReticleScale >= maxReticleScale)
         {
             currentReticleScale = maxReticleScale;
-            targetDirection = -1; // 最大まで広がったら縮む
+            targetDirection = -1;
         }
 
         if (reticle)
@@ -186,7 +182,6 @@ public class GameManager : MonoBehaviour
 
         if (GetInputDown())
         {
-            // 1.0（ぴったり）との誤差を計算
             float diff = Mathf.Abs(currentReticleScale - 1.0f);
             targetScore = Mathf.Clamp01(1.0f - (diff / 1.0f));
 
@@ -195,44 +190,42 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // --- Step 3: スイング・メガトンインパクト（往復） ---
+    // スイング
     void StartSwingTiming()
     {
         currentState = ShotState.SwingTiming;
         if (swingUIGroup) swingUIGroup.SetActive(true);
         swingProgress = 0f;
-        swingDirection = 1; // 下降からスタート
+        swingDirection = 1; 
     }
 
     void UpdateSwingTiming()
     {
-        // 0.0 -> 1.0 -> 0.0 で往復（0.8がジャスト）
         swingProgress += Time.deltaTime * swingSpeed * swingDirection;
 
         if (swingProgress >= 1.0f)
         {
             swingProgress = 1.0f;
-            swingDirection = -1; // 下まで行ったら上がる
+            swingDirection = -1; 
         }
         else if (swingProgress <= 0.0f)
         {
             swingProgress = 0.0f;
-            swingDirection = 1;  // 上まで行ったら下がる
+            swingDirection = 1;
         }
 
         if (swingIndicator)
         {
-            // UI上のY位置（150 から -150 へ移動）
             float yPos = Mathf.Lerp(150f, -150f, swingProgress);
             swingIndicator.anchoredPosition = new Vector2(0, yPos);
         }
 
         if (GetInputDown())
         {
-            float targetProgress = 0.8f; // HitZoneの位置
+            float targetProgress = 0.8f; 
             float diff = Mathf.Abs(swingProgress - targetProgress);
 
-            if (diff < 0.08f) // ジャスト（メガトンヒット）
+            if (diff < 0.08f) 
             {
                 swingMultiplier = 2.0f;
             }
@@ -249,16 +242,16 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // --- ショット実行・物理挙動・スコア更新 ---
+    // ショット実行・物理挙動・スコア更新 
     void ExecuteShot()
     {
         currentState = ShotState.Result;
         HideAllUI();
 
-        // 1. 飛距離計算
+        // 飛距離計算
         float finalDistance = maxDistanceYards * powerScore * targetScore * swingMultiplier;
 
-        // 2. 評価文とハイスコアの更新
+        //評価文とハイスコアの更新
         string evalText = "";
         if (finalDistance < 10f)
         {
@@ -267,7 +260,7 @@ public class GameManager : MonoBehaviour
         }
         else if (swingMultiplier >= 2.0f)
         {
-            evalText = "<color=red>★ MEGATON HIT ★</color>";
+            evalText = "<color=red>★ PERFECT ★</color>";
         }
         else if (swingMultiplier >= 1.2f)
         {
@@ -284,36 +277,36 @@ public class GameManager : MonoBehaviour
             UpdateBestScoreUI();
         }
 
-        // 3. UIに結果を表示
+        //  UIに結果を表示
         if (resultUIGroup) resultUIGroup.SetActive(true);
-        if (currentScoreText) currentScoreText.text = $"{finalDistance:F1} Yards";
+        if (currentScoreText) currentScoreText.text = $"{finalDistance:F1} m";
         if (evaluationText) evaluationText.text = evalText;
 
-        // 4. ボールに物理力を加える
+        // ボールに力を加える
         if (ballRigidbody != null && finalDistance > 0f)
         {
             Vector3 forwardDir = characterTransform ? characterTransform.forward : transform.forward;
             Vector3 shotDirection = (forwardDir + Vector3.up).normalized;
 
-            float impulseForce = finalDistance * forceMultiplier;
+            float impulseForce = finalDistance * forceMultiplier * 0.5f;
+
             ballRigidbody.AddForce(shotDirection * impulseForce, ForceMode.Impulse);
         }
-
-        // 5. カメラ切り替え
+        //カメラ切り替え
         if (swingCamera != null && ballFollowCamera != null)
         {
             swingCamera.Priority = 0;
             ballFollowCamera.Priority = 10;
         }
 
-        // 6. メガトンヒット演出（ヒットストップ）
+        // ヒットストップ
         if (swingMultiplier >= 2.0f)
         {
             StartCoroutine(MegatonImpactRoutine());
         }
     }
 
-    // ヒットストップ演出
+    // ヒットストップ
     private IEnumerator MegatonImpactRoutine()
     {
         Time.timeScale = 0.05f;
@@ -323,7 +316,7 @@ public class GameManager : MonoBehaviour
 
     private void UpdateBestScoreUI()
     {
-        if (bestScoreText) bestScoreText.text = $"BEST: {bestDistance:F1} Yards";
+        if (bestScoreText) bestScoreText.text = $"BEST: {bestDistance:F1} m";
     }
 
     private void HideAllUI()
@@ -341,7 +334,7 @@ public class GameManager : MonoBehaviour
             resultUIGroup.SetActive(false);
     }
 
-    // 次のショットの準備（リセット処理）
+    //リセット
     public void ResetGame()
     {
         HideAllUI();
@@ -358,7 +351,7 @@ public class GameManager : MonoBehaviour
             ballRigidbody.transform.position = initialBallPosition;
         }
 
-        // カメラをスイングカメラに戻す
+        //スイングカメラに戻す
         if (swingCamera != null && ballFollowCamera != null)
         {
             swingCamera.Priority = 10;

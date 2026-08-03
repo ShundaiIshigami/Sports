@@ -320,7 +320,7 @@ Transform:
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
   m_LocalRotation: {x: 0.4295657, y: 0, z: 0, w: 0.90303564}
-  m_LocalPosition: {x: -3.3700001, y: 2.7258263, z: 0.06905341}
+  m_LocalPosition: {x: -3.4410002, y: 2.7258263, z: 0.06905341}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -771,7 +771,7 @@ GameObject:
   - component: {fileID: 530207847}
   - component: {fileID: 530207846}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Club
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -786,7 +786,7 @@ Transform:
   m_GameObject: {fileID: 530207844}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: 0.25266474, w: 0.9675539}
-  m_LocalPosition: {x: 0.79, y: 0, z: 0}
+  m_LocalPosition: {x: 0.846, y: -0.009, z: 0}
   m_LocalScale: {x: 0.1, y: 2, z: 0.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -838,7 +838,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 6020a7d0c1a445041a953189e68473d1, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -931,7 +931,7 @@ Rigidbody:
   m_IsKinematic: 0
   m_Interpolate: 0
   m_Constraints: 0
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
 --- !u!135 &621607007
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -1697,7 +1697,7 @@ Transform:
   m_GameObject: {fileID: 1197188069}
   serializedVersion: 2
   m_LocalRotation: {x: 0.4295657, y: 0, z: 0, w: 0.90303564}
-  m_LocalPosition: {x: -3.3700001, y: 2.7258263, z: 0.06905341}
+  m_LocalPosition: {x: -3.4410002, y: 2.7258263, z: 0.06905341}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2022,8 +2022,8 @@ Transform:
   m_GameObject: {fileID: 1669934997}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 5000, y: 1, z: 5000}
+  m_LocalPosition: {x: 0, y: 0, z: 21385}
+  m_LocalScale: {x: 1000, y: 1, z: 5000}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -2133,7 +2133,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 01411816c4c8c0e47939855d997e1238, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2174,7 +2174,7 @@ Transform:
   m_GameObject: {fileID: 1890538842}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.67, y: 0.95, z: 1.7}
+  m_LocalPosition: {x: -4.741, y: 0.95, z: 1.7}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2326,7 +2326,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Space\u3067\u6C7A\u5B9A\n\u767A\u5C04\u5F8CR\u3067\u30EA\u30BB\u30C3\u30C8"
+  m_Text: "\u5DE6\u30AF\u30EA\u30C3\u30AF\u304BSpace\u3067\u6C7A\u5B9A\n\u767A\u5C04\u5F8C\u5DE6\u30AF\u30EA\u30C3\u30AF\u304BR\u3067\u30EA\u30BB\u30C3\u30C8"
 --- !u!222 &1973837368
 CanvasRenderer:
   m_ObjectHideFlags: 0
